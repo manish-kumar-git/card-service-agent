@@ -1,3 +1,7 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "grounded-card-agent"
 version = "0.1.0"
@@ -6,6 +10,9 @@ dependencies = ["openai>=3", "httpx", "pydantic>=2", "rank-bm25", "numpy", "pyya
 
 [project.optional-dependencies]
 dev = ["pytest"]
+
+[tool.setuptools]
+packages = ["agent", "evals"]  # data/ and prompts/ are read from the repo, not installed
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
