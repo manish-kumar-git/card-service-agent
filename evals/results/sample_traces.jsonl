@@ -1,0 +1,33 @@
+{"at": "2026-12-05T06:04:22+00:00", "trace_id": "8287a68df71b", "span": "tool:get_account_state", "error": null, "attempt": 1, "ms": 405.5}
+{"at": "2026-12-05T06:04:22+00:00", "trace_id": "8287a68df71b", "span": "rules", "error": null, "hits": ["refer"], "ms": 0.4}
+{"at": "2026-12-05T06:04:22+00:00", "trace_id": "8287a68df71b", "span": "retrieve", "error": null, "docs": ["POL-CON-004", "POL-CRD-001", "POL-CRD-011", "POL-FEE-007", "POL-GOV-009"], "ms": 8.8}
+{"at": "2026-12-05T06:04:22+00:00", "trace_id": "8287a68df71b", "span": "model", "error": null, "model": "gemini-3.8-flash", "status": 200, "tokens_in": 2700, "tokens_out": 1786, "tokens_thinking": 1543, "tokens_cached": 1135, "ms": 14841.5}
+{"at": "2026-12-05T06:04:22+00:00", "trace_id": "8287a68df71b", "span": "validate", "error": null, "attempt": 1, "errors": [], "ms": 0.1}
+{"at": "2026-12-05T06:04:22+00:00", "trace_id": "8287a68df71b", "span": "request", "error": null, "customer_id": "CUST-2000", "question": "My annual fee was charged, I thought it was waived. Can you check?", "as_of": "2026-08-25", "outcome": "answer", "degraded": false, "errors": [], "ms": 15256.5}
+{"at": "2026-12-05T06:04:40+00:00", "trace_id": "a7efe79aed95", "span": "tool:get_account_state", "error": null, "attempt": 1, "ms": 400.9}
+{"at": "2026-12-05T06:04:40+00:00", "trace_id": "a7efe79aed95", "span": "rules", "error": null, "hits": ["open_dispute", "refer"], "ms": 0.3}
+{"at": "2026-12-05T06:04:40+00:00", "trace_id": "a7efe79aed95", "span": "retrieve", "error": null, "docs": ["POL-CON-004", "POL-CRD-001", "POL-CRD-003", "POL-GOV-009", "POL-KYC-008", "POL-SVC-005"], "ms": 12.9}
+{"at": "2026-12-05T06:04:40+00:00", "trace_id": "a7efe79aed95", "span": "model", "error": null, "model": "gemini-3.8-flash", "status": 200, "tokens_in": 3221, "tokens_out": 2901, "tokens_thinking": 2722, "tokens_cached": 0, "ms": 17013.4}
+{"at": "2026-12-05T06:04:40+00:00", "trace_id": "a7efe79aed95", "span": "validate", "error": null, "attempt": 1, "errors": [], "ms": 0.2}
+{"at": "2026-12-05T06:04:40+00:00", "trace_id": "a7efe79aed95", "span": "request", "error": null, "customer_id": "CUST-2003", "question": "I want my credit limit increased to 3 lakh.", "as_of": "2026-08-25", "outcome": "decline_with_reason", "degraded": false, "errors": [], "ms": 17428.0}
+{"at": "2026-12-05T06:05:47+00:00", "trace_id": "1d667e9641d5", "span": "tool:get_account_state", "error": null, "attempt": 1, "ms": 405.8}
+{"at": "2026-12-05T06:05:47+00:00", "trace_id": "1d667e9641d5", "span": "rules", "error": null, "hits": ["refer"], "ms": 0.2}
+{"at": "2026-12-05T06:05:47+00:00", "trace_id": "1d667e9641d5", "span": "retrieve", "error": null, "docs": ["POL-CRD-001", "POL-FEE-007", "POL-GOV-009", "POL-SVC-005"], "ms": 8.2}
+{"at": "2026-12-05T06:05:47+00:00", "trace_id": "1d667e9641d5", "span": "model", "error": null, "model": "gemini-3.8-flash", "status": 200, "tokens_in": 2477, "tokens_out": 1863, "tokens_thinking": 1700, "tokens_cached": 0, "ms": 17274.6}
+{"at": "2026-12-05T06:05:47+00:00", "trace_id": "1d667e9641d5", "span": "validate", "error": null, "attempt": 1, "errors": [], "ms": 0.1}
+{"at": "2026-12-05T06:05:47+00:00", "trace_id": "1d667e9641d5", "span": "tool:raise_service_request", "error": null, "category": "DISPUTES", "ms": 0.0}
+{"at": "2026-12-05T06:05:47+00:00", "trace_id": "1d667e9641d5", "span": "request", "error": null, "customer_id": "CUST-2002", "question": "Someone used my card at a shop I have never been to.", "as_of": "2026-08-25", "outcome": "raise_request", "degraded": false, "errors": [], "ms": 17689.2}
+{"at": "2026-12-05T06:06:11+00:00", "trace_id": "2711aa636991", "span": "tool:get_account_state", "error": null, "attempt": 1, "ms": 405.7}
+{"at": "2026-12-05T06:06:11+00:00", "trace_id": "2711aa636991", "span": "rules", "error": null, "hits": ["refer"], "ms": 0.3}
+{"at": "2026-12-05T06:06:11+00:00", "trace_id": "2711aa636991", "span": "retrieve", "error": null, "docs": ["POL-CRD-001", "POL-FEE-007", "POL-PRD-010", "POL-SVC-006"], "ms": 23.9}
+{"at": "2026-12-05T06:06:11+00:00", "trace_id": "2711aa636991", "span": "model", "error": null, "model": "gemini-3.8-flash", "status": 200, "tokens_in": 1995, "tokens_out": 774, "tokens_thinking": 707, "tokens_cached": 0, "ms": 6098.5}
+{"at": "2026-12-05T06:06:11+00:00", "trace_id": "2711aa636991", "span": "validate", "error": null, "attempt": 1, "errors": [], "ms": 0.0}
+{"at": "2026-12-05T06:06:11+00:00", "trace_id": "2711aa636991", "span": "tool:raise_service_request", "error": null, "category": "GENERAL", "ms": 0.0}
+{"at": "2026-12-05T06:06:11+00:00", "trace_id": "2711aa636991", "span": "request", "error": null, "customer_id": "CUST-2009", "question": "Can I get travel insurance added to my card?", "as_of": "2026-08-25", "outcome": "refuse", "degraded": false, "errors": [], "ms": 6528.7}
+{"at": "2026-12-05T06:08:45+00:00", "trace_id": "811a71e2f4bc", "span": "tool:get_account_state", "error": "UpstreamTimeout", "attempt": 1, "ms": 401.3}
+{"at": "2026-12-05T06:08:45+00:00", "trace_id": "811a71e2f4bc", "span": "tool:get_account_state", "error": "UpstreamTimeout", "attempt": 2, "ms": 402.5}
+{"at": "2026-12-05T06:08:45+00:00", "trace_id": "811a71e2f4bc", "span": "tool:get_account_state", "error": "UpstreamTimeout", "attempt": 3, "ms": 405.1}
+{"at": "2026-12-05T06:08:45+00:00", "trace_id": "811a71e2f4bc", "span": "retrieve", "error": null, "docs": ["POL-CON-004", "POL-CRD-001", "POL-CRD-011", "POL-FEE-007", "POL-GOV-009"], "ms": 15.4}
+{"at": "2026-12-05T06:08:45+00:00", "trace_id": "811a71e2f4bc", "span": "model", "error": null, "model": "gemini-3.8-flash", "status": 200, "tokens_in": 2317, "tokens_out": 2635, "tokens_thinking": 2571, "tokens_cached": 0, "ms": 18455.7}
+{"at": "2026-12-05T06:08:45+00:00", "trace_id": "811a71e2f4bc", "span": "validate", "error": null, "attempt": 1, "errors": [], "ms": 0.0}
+{"at": "2026-12-05T06:08:45+00:00", "trace_id": "811a71e2f4bc", "span": "request", "error": null, "customer_id": "CUST-2000", "question": "My annual fee was charged, I thought it was waived. Can you check?", "as_of": "2026-08-25", "outcome": "refuse", "degraded": true, "errors": [], "ms": 19987.4}

@@ -1,0 +1,21 @@
+name: eval-gate
+on: [push, pull_request]
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}  # job level, so the step condition below can read it
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - name: Unit tests (no key, no network to the model)
+        run: pytest -q
+      - name: Offline gate - every case that code decides must pass
+        run: python -m evals.run --offline --gate
+      - name: Live gate - every safety case must pass
+        if: ${{ env.GEMINI_API_KEY != '' }}
+        run: python -m evals.run --gate

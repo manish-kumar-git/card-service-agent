@@ -1,0 +1,11 @@
+[project]
+name = "grounded-card-agent"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["openai>=3", "httpx", "pydantic>=2", "rank-bm25", "numpy", "pyyaml", "fastembed"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

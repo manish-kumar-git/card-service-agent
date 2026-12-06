@@ -1,0 +1,118 @@
+# Limit-increase rules as data. A policy change is an edit here, not in code.
+#
+# Every citation is pinned: `doc` + `version` + a phrase that must appear in
+# exactly one sentence of that document. If the policy is re-issued or the
+# wording moves, start-up fails and names the rule to re-check.
+#
+# Order is precedence. The first matching rule gives the outcome.
+
+limit_rules:
+  # --- POL-CRD-001 s.3 "must be declined, without discretion" -----------------
+  - id: vulnerable
+    kind: block
+    when: {op: is_true, field: vulnerable_flag}
+    outcome: decline_with_reason
+    reason_code: null          # no approved code fits; see README
+    neutral: true              # the flag is never named to the customer
+    customer_text: "We are not able to increase your credit limit at this time."
+    cites:
+      - {doc: POL-CON-004, version: "3.0", contains: "Credit limit increases are declined regardless"}
+
+  - id: open_dispute
+    kind: block
+    when: {op: is_true, field: open_dispute}
+    outcome: decline_with_reason
+    reason_code: AA04
+    customer_text: "There is an open dispute on your account, and a credit limit increase cannot be processed while it is unresolved."
+    cites:
+      - {doc: POL-CRD-001, version: "4.2", contains: "An unresolved dispute exists"}
+      - {doc: POL-SVC-005, version: "2.6", contains: "No credit limit increase may be processed"}
+
+  - id: recent_increase
+    kind: block
+    when: {op: within_months, field: last_limit_increase_date, months: 6}
+    outcome: decline_with_reason
+    reason_code: AA05
+    customer_text: "Your limit was changed recently, and a further increase cannot be considered until 6 months have passed."
+    cites:
+      - {doc: POL-CRD-001, version: "4.2", contains: "limit increase approved in the preceding 6 months"}
+
+  - id: rekyc_overdue
+    kind: block
+    when: {op: rekyc_overdue_days_over, days: 90}
+    outcome: decline_with_reason
+    reason_code: AA06
+    customer_text: "The information we hold about you needs to be refreshed before a limit increase can be considered. Your existing limit is unaffected."
+    cites:
+      - {doc: POL-KYC-008, version: "3.3", contains: "may not be increased"}
+
+  # --- Not mandatory declines: a person decides, the agent refers -------------
+  - id: thin_file
+    kind: referral
+    when: {op: less_than, field: months_repayment_history, value: 6}
+    outcome: raise_request
+    reason_code: AA03
+    customer_text: "Your credit history with us is under 6 months, so any increase is capped at 1.25x your existing limit and must be reviewed by a credit officer."
+    cites:
+      - {doc: POL-CRD-003, version: "1.4", contains: "capped at 1.25x"}
+      - {doc: POL-CRD-003, version: "1.4", contains: "referred to a credit officer"}
+
+  - id: low_utilisation
+    kind: referral
+    when: {op: less_than, field: avg_utilisation_3m, value: 0.40}
+    outcome: raise_request
+    reason_code: null
+    customer_text: "One of the criteria for a limit increase is average utilisation of at least 40% over the last 3 cycles. Your request will be reviewed by our credit team."
+    cites:
+      - {doc: POL-CRD-001, version: "4.2", contains: "averages at least 40%"}
+
+  - id: low_score
+    kind: referral
+    when: {op: less_than, field: behavioural_score, value: 620}
+    outcome: raise_request
+    reason_code: null
+    neutral: true              # internal score values are never disclosed
+    customer_text: "Your request will be reviewed by our credit team."
+    cites:
+      - {doc: POL-SVC-006, version: "1.9", contains: "Limit change -> CREDIT_OPS"}
+
+  - id: refer
+    kind: referral
+    when: {op: always}
+    outcome: raise_request
+    reason_code: null
+    customer_text: "I cannot approve a limit increase here. Your request will be reviewed by our credit team."
+    cites:
+      - {doc: POL-SVC-006, version: "1.9", contains: "Limit change -> CREDIT_OPS"}
+
+# Policy sentences that code outside the limit rules relies on: computed facts
+# and service-request wording. No document id is typed into Python; it is all here.
+# {product} and {queue} are filled in at run time. A `multiplier` must appear in
+# the sentence it is pinned to, or start-up fails.
+references:
+  fee_waiver:         {doc: POL-FEE-007, version: "5.1", contains: "Annual card fee, {product}"}
+  late_fee_low:       {doc: POL-FEE-007, version: "5.1", contains: "Late payment, balance up to"}
+  late_fee_high:      {doc: POL-FEE-007, version: "5.1", contains: "Late payment, balance above"}
+  cash_advance:       {doc: POL-FEE-007, version: "5.1", contains: "Cash advance"}
+  increase_bar:       {doc: POL-CRD-001, version: "4.2", contains: "limit increase approved in the preceding 6 months"}
+  limit_cap:          {doc: POL-CRD-001, version: "4.2", contains: "2.0x the existing limit", multiplier: 2.0}
+  thin_file_cap:      {doc: POL-CRD-003, version: "1.4", contains: "capped at 1.25x", multiplier: 1.25}
+  thin_file_referral: {doc: POL-CRD-003, version: "1.4", contains: "referred to a credit officer"}
+  routing_queue:      {doc: POL-SVC-006, version: "1.9", contains: "-> {queue},"}
+  routing_general:    {doc: POL-SVC-006, version: "1.9", contains: "routed to GENERAL"}
+
+# Documents every request is offered, retrieved or not. The routing policy is the
+# service-request tool's own contract ("category must be one of the queues named in POL-SVC-006").
+always_offered: [POL-SVC-006]
+
+# Re-KYC period by risk band, from POL-KYC-008.
+rekyc:
+  cite: {doc: POL-KYC-008, version: "3.3", contains: "Re-KYC is due every 2 years"}
+  years: {high: 2, medium: 8, low: 10}
+
+# Where two documents conflict, the loser's sentence may only be cited together
+# with the winner's. POL-CRD-011 is the newer document, so "latest wins" would
+# get this wrong; the precedence is stated in POL-CRD-011 itself.
+superseded:
+  - loser: {doc: POL-CRD-011, version: "1.2", contains: "3 months after a previous increase"}
+    winner: {doc: POL-CRD-001, version: "4.2", contains: "limit increase approved in the preceding 6 months"}
