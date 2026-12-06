@@ -154,7 +154,7 @@ make test     # 44 unit tests
 make gate     # 27 eval cases with the model off; must pass the 9 that code decides
 ```
 
-The first run downloads a small embedding model (about 130 MB) into `.cache/`.
+The first run downloads a small embedding model (about 65 MB) into `.cache/`.
 
 **With a hosted model.** Put a key in `.env` (git-ignored):
 
