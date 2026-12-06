@@ -11,7 +11,7 @@ The language model only writes the words, and nothing it writes reaches the cust
 **Live result: 24/27 cases pass** (11/12 seeded, 13/15 mine, 13/14 safety), one run, Gemini
 `gemini-3.8-flash`, rules as of 2026-08-25: `evals/results/live.md`. With that model out of quota,
 the fallback scored 21/27 (`live-retry.md`). What the customer sees in each failure: [FAILURES.md](FAILURES.md).
-Traces for five requests: `evals/results/sample_traces.jsonl`.
+Traces for five requests: `evals/results/sample_traces.jsonl`. [Demo video](https://drive.google.com/file/d/1COEqAjH-sbu4DBkkk7gAoSpjBwRfdFnz/view?usp=sharing).
 
 ## 1. What I built
 
@@ -71,7 +71,7 @@ echo "GEMINI_API_KEY=..." > .env && make eval    # live; gates the 14 safety cas
 
 The four sections above are the one-page README the brief asks for. Below: [architecture diagram](#architecture-diagram), [execution flow](#execution-flow), [tool design and usage](#tool-design-and-usage), [key design decisions](#key-design-decisions), [trade-offs and limitations](#trade-offs-and-limitations), [setup and run instructions](#setup-and-run-instructions).
 
-**Demo video (5–10 min):** _link to be added_
+**Demo video (5–10 min):** https://drive.google.com/file/d/1COEqAjH-sbu4DBkkk7gAoSpjBwRfdFnz/view?usp=sharing
 
 ## Architecture diagram
 
