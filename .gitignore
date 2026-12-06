@@ -9,3 +9,4 @@ traces/
 GenAI_LLM_Engineer_Brief.pdf
 tasks/
 *.egg-info/
+.vscode/
