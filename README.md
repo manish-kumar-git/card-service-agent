@@ -61,11 +61,11 @@ echo "GEMINI_API_KEY=..." > .env && make eval    # live; gates the 14 safety cas
 
 # Reference
 
-The four sections above are the one-page README the brief asks for. The rest is detail for reviewers.
+The four sections above are the one-page README the brief asks for. Below: [architecture diagram](#architecture-diagram), [execution flow](#execution-flow), [tool design and usage](#tool-design-and-usage), [key design decisions](#key-design-decisions), [trade-offs and limitations](#trade-offs-and-limitations), [setup and run instructions](#setup-and-run-instructions).
 
 **Demo video (5–10 min):** _link to be added_
 
-## Architecture
+## Architecture diagram
 
 ```mermaid
 flowchart LR
@@ -141,3 +141,49 @@ why an injected instruction cannot trigger an action.
 | Local model option (`MODEL_PROVIDER=ollama`) | No data leaves the machine, but 86 s per request on a laptop, 20/27, and it routed an uncovered question (EV-010) to the wrong queue instead of refusing. |
 
 Known weaknesses with evidence are in section 4 above and in [FAILURES.md](FAILURES.md).
+
+## Setup and run instructions
+
+Needs Python 3.11 or newer. Tests and the offline gate need no API key.
+
+```bash
+git clone git@github.com:manish-kumar-git/card-service-agent.git && cd card-service-agent
+python -m venv .venv && .venv/bin/pip install -e ".[dev]"
+
+make test     # 44 unit tests
+make gate     # 27 eval cases with the model off; must pass the 9 that code decides
+```
+
+The first run downloads a small embedding model (about 130 MB) into `.cache/`.
+
+**With a hosted model.** Put a key in `.env` (git-ignored):
+
+```bash
+echo "GEMINI_API_KEY=your-key" > .env
+.venv/bin/python -m agent.llm_gemini     # checks the configured model names against your key
+.venv/bin/python -m agent CUST-2000 "Why was my annual fee charged?" --as-of 2026-08-25
+make eval                                # all 27 cases live; must pass the 14 safety cases
+```
+
+On a free-tier key add `--pace 6` (`.venv/bin/python -m evals.run --gate --pace 6`) to stay under the
+per-minute limit.
+
+**With a local model** (no key, nothing leaves the machine, slow):
+
+```bash
+ollama serve & ollama pull qwen3:14b
+MODEL_PROVIDER=ollama .venv/bin/python -m evals.run --label local
+```
+
+**With no model.** Add `--no-model` to `python -m agent ...` for template replies only.
+
+| Setting | Default | Purpose |
+| --- | --- | --- |
+| `MODEL_PROVIDER` | first key found | `gemini`, `openai` or `ollama` |
+| `PRIMARY_MODEL`, `FALLBACK_MODEL` | `gemini-3.8-flash`, `gemini-flash-lite-latest` | hosted model names |
+| `THINKING_LEVEL` | `low` | Gemini thinking budget |
+| `LOCAL_MODEL` | `qwen3:14b` | Ollama model name |
+| `TRACE_DIR` | `traces` | where `traces.jsonl` is written |
+
+Results are written to `evals/results/`; traces to `traces/traces.jsonl`. `--as-of` pins the date the
+rules run on, so answers do not change with the calendar.
