@@ -5,6 +5,8 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "grounded-card-agent"
 version = "0.1.0"
+description = "Grounded banking card service agent: rules decided in code, cited claims checked by a validator, designed refusal."
+readme = "README.md"
 requires-python = ">=3.11"
 dependencies = ["openai>=3", "httpx", "pydantic>=2", "rank-bm25", "numpy", "pyyaml", "fastembed"]
 

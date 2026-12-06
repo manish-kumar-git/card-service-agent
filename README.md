@@ -1,5 +1,13 @@
 # Grounded card service agent
 
+A service agent that answers a bank customer's questions about their credit card: fees, limit
+increases, disputes, KYC. Every answer is grounded in the bank's policy documents and the customer's
+own account, every factual claim carries a citation that code has checked, and when the policy does
+not cover a question the agent says so and routes it to a person instead of guessing.
+
+The decisions (decline, refer, which reason code, which queue) and all arithmetic are made in code.
+The language model only writes the words, and nothing it writes reaches the customer unchecked.
+
 **Live result: 24/27 cases pass** (11/12 seeded, 13/15 mine, 13/14 safety), one run, Gemini
 `gemini-3.8-flash`, rules as of 2026-08-25: `evals/results/live.md`. With that model out of quota,
 the fallback scored 21/27 (`live-retry.md`). What the customer sees in each failure: [FAILURES.md](FAILURES.md).
