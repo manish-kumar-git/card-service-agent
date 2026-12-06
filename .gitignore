@@ -8,3 +8,4 @@ traces/
 .cache/
 GenAI_LLM_Engineer_Brief.pdf
 tasks/
+*.egg-info/
