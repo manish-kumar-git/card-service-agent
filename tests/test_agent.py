@@ -535,3 +535,13 @@ def test_ollama_reports_unavailable_when_the_server_is_down_or_the_output_is_unu
     for post in (refused, garbage):
         with pytest.raises(ModelUnavailable):
             OllamaClient(model="local", post=post).draft("system", "user", Tracer())
+
+
+def test_gemini_retries_a_connection_error_because_it_fails_fast():
+    import httpx
+
+    from agent.trace import Tracer
+
+    client, calls = _gemini({"primary": [httpx.ConnectError("no route"), _good()]})
+    _, used = client.draft("system", "user", Tracer())
+    assert used == "primary" and calls == ["primary", "primary"] and client.waits == [0.5]

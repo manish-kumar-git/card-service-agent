@@ -132,9 +132,11 @@ class GeminiClient:
                 return result
             except UnusableOutput:
                 return None  # the model is up but wrote nothing usable; asking again costs the customer time
-            except httpx.TransportError:  # timeouts and connection errors
+            except httpx.TimeoutException:
                 self.breaker.failed(model)
                 return None  # a timeout already cost TIMEOUT_SECONDS; do not spend it twice
+            except httpx.TransportError:  # could not connect: fails in milliseconds, often a network blip
+                wait = BACKOFF_SECONDS * 2 ** (attempt - 1)
             except httpx.HTTPStatusError as error:
                 status = error.response.status_code
                 if status not in RETRYABLE_STATUS:

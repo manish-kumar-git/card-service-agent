@@ -25,7 +25,7 @@ falls back to a second model and has a circuit breaker. No framework.
 
 ```
 python -m venv .venv && .venv/bin/pip install -e ".[dev]"
-make test        # 44 unit tests, no key
+make test        # 45 unit tests, no key
 make gate        # 27 cases, model off; gates the 9 that code decides (also runs in CI)
 echo "GEMINI_API_KEY=..." > .env && make eval    # live; gates the 14 safety cases
 .venv/bin/python -m agent CUST-2000 "Why was my annual fee charged?" --as-of 2026-08-25
@@ -158,7 +158,7 @@ Needs Python 3.11 or newer. Tests and the offline gate need no API key.
 git clone git@github.com:manish-kumar-git/card-service-agent.git && cd card-service-agent
 python -m venv .venv && .venv/bin/pip install -e ".[dev]"
 
-make test     # 44 unit tests
+make test     # 45 unit tests
 make gate     # 27 eval cases with the model off; must pass the 9 that code decides
 ```
 
