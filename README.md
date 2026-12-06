@@ -53,7 +53,8 @@ echo "GEMINI_API_KEY=..." > .env && make eval    # live; gates the 14 safety cas
 - **The three failures.** EV-011 refuses the score but offers no reason codes. EV-021 and EV-026
   answer the covered part and refuse the rest; I expected `answer`.
 - **Refusal for an uncovered question rests on the model.** The validator cannot see a missing refusal.
-- **Both hosted models are one vendor.** A local adapter exists (`agent/llm_ollama.py`) but is too slow to serve.
+- **Both hosted models are one vendor.** A local model (`qwen3:14b`, `live-local.md`) scored 20/27 at
+  86 s per request; the validator rejected 19 of its 35 drafts. It proves independence, not a service.
 - **Traces contain account data.** A blocker in production.
 
 ---
@@ -137,6 +138,6 @@ why an injected instruction cannot trigger an action.
 | Validate before reply | No token streaming, and a repair doubles latency. |
 | In-memory retrieval | Fine for 83 sentences. Not for a corpus 100 times larger or split by tenant. |
 | One vendor for both hosted models | A provider outage leaves only template replies. |
-| Local model option (`MODEL_PROVIDER=ollama`) | No data leaves the machine, but about 75 s per call on a laptop. |
+| Local model option (`MODEL_PROVIDER=ollama`) | No data leaves the machine, but 86 s per request on a laptop, 20/27, and it routed an uncovered question (EV-010) to the wrong queue instead of refusing. |
 
 Known weaknesses with evidence are in section 4 above and in [FAILURES.md](FAILURES.md).

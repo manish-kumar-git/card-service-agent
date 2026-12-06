@@ -1,0 +1,10 @@
+openai>=3
+httpx
+pydantic>=2
+rank-bm25
+numpy
+pyyaml
+fastembed
+
+[dev]
+pytest
