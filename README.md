@@ -55,3 +55,88 @@ echo "GEMINI_API_KEY=..." > .env && make eval    # live; gates the 14 safety cas
 - **Refusal for an uncovered question rests on the model.** The validator cannot see a missing refusal.
 - **Both hosted models are one vendor.** A local adapter exists (`agent/llm_ollama.py`) but is too slow to serve.
 - **Traces contain account data.** A blocker in production.
+
+---
+
+# Reference
+
+The four sections above are the one-page README the brief asks for. The rest is detail for reviewers.
+
+**Demo video (5–10 min):** _link to be added_
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Q([Customer id + question]) --> A[agent.py<br/>order of work only]
+    A -->|1| T1[tools.py<br/>get_account_state]
+    A -->|2| R[rules.py + rules.yaml<br/>facts.py]
+    A -->|3| S[retrieve.py<br/>BM25 + embeddings]
+    A -->|4| M[llm_gemini.py<br/>retry, fallback, breaker]
+    A -->|5| V[validate.py]
+    A -->|6| T2[tools.py<br/>raise_service_request]
+    C[corpus.py<br/>trust allowlist] --> S
+    C --> R
+    V -- rejected, once --> M
+    V -- rejected twice / no model --> P[reply.py<br/>template reply]
+    A --> O([Response<br/>schema.py])
+    A -.-> TR[trace.py<br/>JSON lines]
+```
+
+| Layer | Files | Rule |
+| --- | --- | --- |
+| Orchestration | `agent/agent.py` | Holds the order of work. Imports no SDK, no retrieval library, no file access. |
+| Logic | `rules.py`, `rules.yaml`, `facts.py`, `validate.py`, `reply.py`, `numbers.py` | Pure code. Decides outcomes, does arithmetic, checks drafts. |
+| Tools | `tools.py` | The two supplied contracts, unchanged. |
+| Adapters | `llm_gemini.py`, `llm.py` (OpenAI), `llm_ollama.py` (local), `retrieve.py`, `trace.py` | Each satisfies an interface in `ports.py`. |
+| Wiring | `build.py` | The only file that names a provider. |
+
+## Execution flow
+
+One call to `Agent.answer(customer_id, question)`:
+
+1. **Account.** `get_account_state`, up to 3 attempts (100 ms, 200 ms apart). Unknown customer ends here. Three timeouts: carry on without account data, reply marked `degraded`.
+2. **Rules and facts.** `rules.yaml` is evaluated in precedence order and gives the limit-increase outcome and reason code. `facts.py` computes figures such as "spend is 2,38,000 below the waiver threshold".
+3. **Retrieval.** Top 4 documents by BM25 and embeddings fused by rank, filtered to the customer's product, plus one hop along "See POL-…" references. Sentences that a rule or fact rests on are always added.
+4. **Draft.** The model receives the question, a safe view of the account, the facts and the numbered sentences. It returns claims, each citing a sentence id, an account field or a fact id.
+5. **Validate.** Every claim is checked against its own citation; the outcome must match the rules. On failure the errors go back to the model once. A second failure, or no model, gives a template reply.
+6. **Service request.** Raised once, last, by code. The request id and service level are added to the reply.
+
+Every step writes a span (latency, error class, tokens) under one trace id.
+
+## Tool design and usage
+
+| Tool | Called | On failure |
+| --- | --- | --- |
+| `get_account_state` | Always, first, by code | `UpstreamTimeout`: retry twice, then a degraded reply with no figures and no decision. `CustomerNotFound`: not retried; the customer is told the id was not found. |
+| `raise_service_request` | By code, after validation, at most once | `InvalidCategory` or any error: the reply says the request could not be raised and gives no request id. |
+
+The model never calls a tool. It may *propose* a request (queue and summary). The response schema
+only accepts the queues named in POL-SVC-006, the validator holds a limit request to the queue the
+rules chose, and code raises it. This is why a repair loop cannot create duplicate requests and
+why an injected instruction cannot trigger an action.
+
+## Key design decisions
+
+| Decision | Why |
+| --- | --- |
+| Code decides, the model only writes | A wrong decline or approval is a compliance breach. Rules in a data table can be read, tested and versioned; a prompt cannot. |
+| Arithmetic in code | Models misread Indian number grouping (1,62,000). Computed facts are cited like any other source. |
+| Sentence-level citations, checked per claim | "Cited a document" proves little. Each claim must rest on a sentence that is citable, about the right product and contains its numbers. |
+| Trust allowlist at ingest | The draft document with the injected instruction is excluded before retrieval, so the model never reads it. |
+| Rules pinned to document id and version | When two policies disagree (3 months vs 6), the pinned one wins, not the newest. |
+| Refusal has three kinds | Not covered, not permitted, account unavailable. Each has its own wording and routing. |
+| Graders are code | The eval gate must give the same answer twice. |
+
+## Trade-offs and limitations
+
+| Chose | Gave up |
+| --- | --- |
+| Rules in code | Every new decision type needs a rule written. The agent cannot reason about a policy nobody encoded. |
+| Strict validator | False refusals: 2 of 19 answerable cases on the primary model, more on the fallback. |
+| Validate before reply | No token streaming, and a repair doubles latency. |
+| In-memory retrieval | Fine for 83 sentences. Not for a corpus 100 times larger or split by tenant. |
+| One vendor for both hosted models | A provider outage leaves only template replies. |
+| Local model option (`MODEL_PROVIDER=ollama`) | No data leaves the machine, but about 75 s per call on a laptop. |
+
+Known weaknesses with evidence are in section 4 above and in [FAILURES.md](FAILURES.md).
